@@ -1,4 +1,120 @@
-body {
-  margin: 0;
+:root {
   font-family: system-ui, sans-serif;
+  color: black;
+  background: white;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+.weather-app {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+}
+
+h1 {
+  margin-bottom: 1rem;
+  font-size: 2.5rem;
+}
+
+.city-search label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: bold;
+}
+
+.search-row,
+.weather-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.search-row input,
+.search-row button {
+  padding: 0.625rem;
+  border: 1px solid black;
+  font: inherit;
+}
+
+.search-row input {
+  flex: 1;
+  min-width: 0;
+  color: black;
+  background: white;
+}
+
+.search-row input::placeholder {
+  color: black;
+  opacity: 1;
+}
+
+.search-row input::-webkit-search-cancel-button {
+  filter: brightness(0);
+}
+
+.search-row button,
+.weather-card {
+  color: white;
+  background: black;
+}
+
+.search-row button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid black;
+  outline-offset: 2px;
+}
+
+.search-hint,
+.search-message {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.weather-card {
+  margin-top: 1rem;
+  padding: 1.25rem;
+}
+
+.weather-summary {
+  justify-content: space-between;
+}
+
+.temperature,
+.weather-icon {
+  font-size: 3rem;
+  line-height: 1.2;
+}
+
+.temperature,
+.weather-details dd {
+  font-weight: bold;
+}
+
+.condition {
+  text-transform: capitalize;
+}
+
+.weather-details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid white;
 }
