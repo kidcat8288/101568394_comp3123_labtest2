@@ -1,11 +1,30 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import WeatherCard from './components/WeatherCard.jsx'
 import sampleWeather from './data/sampleWeather.json'
 
 export default function App() {
   const [query, setQuery] = useState('')
-  const [weather, setWeather] = useState(sampleWeather[0])
+  const [cities, setCities] = useState(sampleWeather)
+  const [cityIndex, setCityIndex] = useState(0)
   const [message, setMessage] = useState('')
+  const [weatherStatus, setWeatherStatus] = useState('Loading live Toronto weather…')
+
+  useEffect(() => {
+    async function loadWeather() {
+      try {
+        const response = await fetch('/api/weather')
+        if (!response.ok) throw new Error('Weather request failed.')
+
+        const torontoWeather = await response.json()
+        setCities([torontoWeather, sampleWeather[1]])
+        setWeatherStatus('Toronto uses live weather. Vancouver uses sample data.')
+      } catch {
+        setWeatherStatus('Live Toronto weather is unavailable. Showing sample data.')
+      }
+    }
+
+    loadWeather()
+  }, [])
 
   function handleSearch(event) {
     event.preventDefault()
@@ -16,13 +35,13 @@ export default function App() {
       return
     }
 
-    const result = sampleWeather.find((item) => item.name.toLowerCase() === city)
-    if (!result) {
-      setMessage('City unavailable in the sample data. Try Toronto or Vancouver.')
+    const index = sampleWeather.findIndex((item) => item.name.toLowerCase() === city)
+    if (index === -1) {
+      setMessage('City unavailable. Try Toronto or Vancouver.')
       return
     }
 
-    setWeather(result)
+    setCityIndex(index)
     setMessage('')
   }
 
@@ -43,8 +62,8 @@ export default function App() {
           />
           <button type="submit">Search</button>
         </div>
-        <p id="sample-cities" className="search-hint">
-          Sample data · Try Toronto or Vancouver
+        <p id="sample-cities" className="search-hint" role="status">
+          {weatherStatus}
         </p>
         <div role="status">
           {message && <p className="search-message">{message}</p>}
@@ -52,7 +71,7 @@ export default function App() {
       </form>
 
       <div aria-live="polite">
-        <WeatherCard weather={weather} />
+        <WeatherCard weather={cities[cityIndex]} />
       </div>
     </main>
   )

@@ -1,10 +1,20 @@
+const weatherIcons = {
+  '01d': '☀\uFE0E',
+  '01n': '☾',
+  '09': '☂\uFE0E',
+  '10': '☂\uFE0E',
+  '11': 'ϟ',
+  '13': '❄\uFE0E',
+  '50': '≋',
+}
+
 function celsius(kelvin) {
   return `${Math.round(kelvin - 273.15)}°C`
 }
 
 export default function WeatherCard({ weather }) {
   const condition = weather.weather[0]
-  const icon = condition.icon === '01n' ? '☾' : '☁\uFE0E'
+  const icon = weatherIcons[condition.icon] ?? weatherIcons[condition.icon.slice(0, 2)] ?? '☁\uFE0E'
 
   return (
     <section className="weather-card" aria-labelledby="weather-location">
