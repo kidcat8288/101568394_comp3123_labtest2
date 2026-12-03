@@ -2,7 +2,7 @@
 
 A React app for looking up current weather by city for COMP3123 Lab Test 2.
 
-The app loads current Toronto weather from OpenWeather on startup. Vancouver uses sample data.
+Enter any city and select Search to load current weather from OpenWeather. Try Toronto, Ottawa, or Vancouver.
 
 ## Run locally
 

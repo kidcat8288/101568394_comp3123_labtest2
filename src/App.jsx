@@ -1,48 +1,35 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import WeatherCard from './components/WeatherCard.jsx'
-import sampleWeather from './data/sampleWeather.json'
 
 export default function App() {
   const [query, setQuery] = useState('')
-  const [cities, setCities] = useState(sampleWeather)
-  const [cityIndex, setCityIndex] = useState(0)
+  const [weather, setWeather] = useState(null)
   const [message, setMessage] = useState('')
-  const [weatherStatus, setWeatherStatus] = useState('Loading live Toronto weather…')
+  const [isLoading, setIsLoading] = useState(false)
 
-  useEffect(() => {
-    async function loadWeather() {
-      try {
-        const response = await fetch('/api/weather')
-        if (!response.ok) throw new Error('Weather request failed.')
-
-        const torontoWeather = await response.json()
-        setCities([torontoWeather, sampleWeather[1]])
-        setWeatherStatus('Toronto uses live weather. Vancouver uses sample data.')
-      } catch {
-        setWeatherStatus('Live Toronto weather is unavailable. Showing sample data.')
-      }
-    }
-
-    loadWeather()
-  }, [])
-
-  function handleSearch(event) {
+  async function handleSearch(event) {
     event.preventDefault()
+    setWeather(null)
 
-    const city = query.trim().toLowerCase()
+    const city = query.trim()
     if (!city) {
       setMessage('Enter a city to search.')
       return
     }
 
-    const index = sampleWeather.findIndex((item) => item.name.toLowerCase() === city)
-    if (index === -1) {
-      setMessage('City unavailable. Try Toronto or Vancouver.')
-      return
-    }
-
-    setCityIndex(index)
     setMessage('')
+    setIsLoading(true)
+    try {
+      const params = new URLSearchParams({ city })
+      const response = await fetch(`/api/weather?${params}`)
+      if (!response.ok) throw new Error('Weather request failed.')
+
+      setWeather(await response.json())
+    } catch {
+      setMessage('City not found in the weather app')
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
@@ -58,20 +45,21 @@ export default function App() {
             placeholder="Enter a city"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            aria-describedby="sample-cities"
+            aria-describedby="city-examples"
           />
-          <button type="submit">Search</button>
+          <button type="submit" disabled={isLoading}>Search</button>
         </div>
-        <p id="sample-cities" className="search-hint" role="status">
-          {weatherStatus}
+        <p id="city-examples" className="search-hint">
+          Try Toronto, Ottawa, or Vancouver.
         </p>
         <div role="status">
+          {isLoading && <p className="search-message">Loading weather…</p>}
           {message && <p className="search-message">{message}</p>}
         </div>
       </form>
 
       <div aria-live="polite">
-        <WeatherCard weather={cities[cityIndex]} />
+        {weather && <WeatherCard weather={weather} />}
       </div>
     </main>
   )
