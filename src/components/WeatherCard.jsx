@@ -40,6 +40,22 @@ export default function WeatherCard({ weather }) {
           <dt>Wind</dt>
           <dd>{Math.round(weather.wind.speed * 3.6)} km/h</dd>
         </div>
+        <div>
+          <dt>Current min / max</dt>
+          <dd>
+            {celsius(weather.main.temp_min)} / {celsius(weather.main.temp_max)}
+          </dd>
+        </div>
+        <div>
+          <dt>Pressure</dt>
+          <dd>{weather.main.pressure} hPa</dd>
+        </div>
+        {weather.visibility != null && (
+          <div>
+            <dt>Visibility</dt>
+            <dd>{(weather.visibility / 1000).toFixed(1)} km</dd>
+          </div>
+        )}
       </dl>
     </section>
   )

@@ -1,13 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import WeatherCard from './components/WeatherCard.jsx'
 
 export default function App() {
   const [query, setQuery] = useState('')
+  const [search, setSearch] = useState(null)
   const [weather, setWeather] = useState(null)
   const [message, setMessage] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
-  async function handleSearch(event) {
+  function handleSearch(event) {
     event.preventDefault()
     setWeather(null)
 
@@ -19,18 +20,28 @@ export default function App() {
 
     setMessage('')
     setIsLoading(true)
-    try {
-      const params = new URLSearchParams({ city })
-      const response = await fetch(`/api/weather?${params}`)
-      if (!response.ok) throw new Error('Weather request failed.')
-
-      setWeather(await response.json())
-    } catch {
-      setMessage('City not found in the weather app')
-    } finally {
-      setIsLoading(false)
-    }
+    setSearch({ city })
   }
+
+  useEffect(() => {
+    if (!search) return
+
+    async function loadWeather() {
+      try {
+        const params = new URLSearchParams({ city: search.city })
+        const response = await fetch(`/api/weather?${params}`)
+        if (!response.ok) throw new Error('Weather request failed.')
+
+        setWeather(await response.json())
+      } catch {
+        setMessage('City not found in the weather app')
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    loadWeather()
+  }, [search])
 
   return (
     <main className="weather-app">
